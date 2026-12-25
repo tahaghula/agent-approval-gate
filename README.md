@@ -32,8 +32,8 @@ model wrote and labelled them from [docs/policy.md](docs/policy.md) alone, witho
 The first run is the fair number. The miss wrote a new `Makefile` and ran it in one line. It's fixed, so the set now only
 guards against going backwards. Run it with `npm run eval`.
 
-**A good score isn't proof.** The version before this one caught 119 of 120 on a similar test. Then a reviewer set out to
-break it and got past it in dozens of ways, mostly with options I hadn't thought of. I threw those rules out and started
+**A good score isn't proof.** The version before this one caught 119 of 120 on a similar test. Then AI reviewers set out to
+break it and got past it in dozens of ways, mostly with options the rules hadn't covered. I threw those rules out and started
 again from lists of what's allowed. Every attack is now a test: about 700 of them, in
 [test/attacks.jsonl](test/attacks.jsonl).
 
@@ -122,11 +122,16 @@ a stand-in for its API, not yet with a real bot.
 
 ## Similar tools
 
-If one of these fits you better, use it.
+These are better known, support more agents and may suit you better:
 
-[agent-permit](https://github.com/farrebutterfly-rgb/agent-permit) also has phone approval, with rules you write
-yourself. Claude Code's [channels](https://code.claude.com/docs/en/channels-reference) can relay its own prompts. The
-difference here is that the gate reads the command, comes with rules, and says how often they're wrong.
+- [destructive_command_guard](https://github.com/Dicklesworthstone/destructive_command_guard),
+  [cc-safety-net](https://github.com/kenryu42/cc-safety-net) and [nah](https://github.com/manuelschipper/nah) read each
+  command and block the ones they know to be dangerous. Pick one of them if you're at the keyboard and want few interruptions.
+- [agent-permit](https://github.com/farrebutterfly-rgb/agent-permit) also has phone approval, with rules you write yourself.
+- Claude Code's [channels](https://code.claude.com/docs/en/channels-reference) can relay its own prompts.
+
+This one works the other way round: it lets through only what it knows to be safe, and a person decides the rest. That
+suits an agent you've left running, and it costs you more questions.
 
 ## Licence
 
