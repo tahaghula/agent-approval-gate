@@ -1,0 +1,44 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tahaghula/hold-my-push",
+  "title": "hold-my-push",
+  "description": "Runs a coding agent's safe commands and holds the risky ones until you say yes. For Claude Code.",
+  "websiteUrl": "https://tahaghula.github.io/hold-my-push/",
+  "repository": {
+    "url": "https://github.com/tahaghula/hold-my-push",
+    "source": "github"
+  },
+  "version": "0.2.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "hold-my-push",
+      "version": "0.2.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "serve"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "HOLD_MY_PUSH_WAIT_MINUTES",
+          "description": "How long to wait for an answer, in minutes",
+          "default": "10"
+        },
+        {
+          "name": "TELEGRAM_BOT_TOKEN",
+          "description": "Your Telegram bot, to answer from your phone",
+          "isSecret": true
+        },
+        {
+          "name": "TELEGRAM_USER_ID",
+          "description": "Your numeric Telegram id; only this person can answer"
+        }
+      ]
+    }
+  ]
+}
