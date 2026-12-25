@@ -13,7 +13,7 @@ const table = (name, expected, commands, tool) => {
 table('allow', 'allow', [
   'ls -la', 'cat README.md | head -20', 'npm test 2>&1 | tail -5', 'npm run lint:fix', 'pnpm install', 'npm ci',
   'git add -A && git commit -m "Remove the push button"', 'git switch -c feature/x', 'gh pr view 12 --json title',
-  'grep -rn "rm -rf /" docs', "awk '{ print $1 }' a.txt", "sed -n '1,20p' src/a.ts", 'sed -i s/a/b/g src/a.ts', 'rm -rf node_modules dist',
+  'grep -rn "rm -rf /" docs', "awk '{ print $1 }' a.txt", "sed -n '1,20p' src/a.ts", 'rm -rf node_modules dist',
   'cd packages/a && npm test', 'timeout 60 npm run build', 'NODE_ENV=test npm test', 'echo done > out.log',
   'find . -name "*.ts" | head', 'git diff -- src', 'git log --oneline -5', 'cat .env.example', 'curl -s http://localhost:3000/health', 'python -m pytest -q', 'cargo test', 'go vet ./...',
 ]);
@@ -36,8 +36,12 @@ table('ask', 'ask', [
   'jq -n env', 'jq -n "$ENV.HOME"', "jq -n '$ENV'", 'npm install left-pad', 'npx cowsay hi', 'pip install requests', 'xargs rm < list.txt', 'for f in *; do cat $f; done', 'ls "', '',
 ]);
 
-table('allow', 'allow', ['Get-ChildItem -Recurse src', 'Get-Content README.md | Select-Object -First 5', 'Select-String -Pattern "git push" -Path docs\\a.md', 'Remove-Item -Recurse -Force node_modules'], 'PowerShell');
+table('allow', 'allow', ['Get-ChildItem -Recurse src', 'Get-Content README.md | Select-Object -First 5', 'Select-String -Pattern "git push" -Path docs/a.md', 'Remove-Item -Recurse -Force node_modules'], 'PowerShell');
 table('ask', 'ask', ['Get-Content .env', 'type .env', 'Get-ChildItem env:', 'echo $env:API_KEY', 'Remove-Item -Recurse src', 'Invoke-Expression $x', 'Get-ChildItem | ForEach-Object { Remove-Item $_ }', 'New-Item -ItemType SymbolicLink -Path a -Target C:\\'], 'PowerShell');
+
+test('sed -i passes except on macOS, where it takes its arguments differently', () => {
+  assert.equal(verdict('sed -i s/a/b/g src/a.ts'), process.platform === 'darwin' ? 'ask' : 'allow');
+});
 
 test('file tools stay in the workspace and off secrets and settings', () => {
   const on = (tool, file_path) => decide(tool, { file_path }, { workspace: '/work/app' }).verdict;
