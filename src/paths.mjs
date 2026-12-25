@@ -3,10 +3,11 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 
 const SECRET_NAME =
-  /^((?!\.env\.(example|sample|template)$).*\.env(rc)?([^a-z0-9].*)?|[._]netrc|\.mcp\.json|\.npmrc|\.yarnrc(\.yml)?|\.pypirc|\.pgpass|\.git-credentials|\.htpasswd|.*(credential|secret|passw|id_rsa|id_dsa|id_ecdsa|id_ed25519|private[-_]?key|service[-_]?account).*|.+\.(pem|key|p12|pfx|jks|kdbx|keystore|tfvars)|.+\.tfstate.*|shadow|sudoers)$/i;
-const SECRET_FOLDER = /^(\.ssh|\.aws|\.gnupg|\.kube|\.docker|\.azure|\.config|\.git|\.agent-approval-gate|\.password-store)$/i;
+  /^((?!\.env\.(example|sample|template)$).*\.env(rc)?([^a-z].*)?|(auth|tokens?|local\.settings)\.json|\.vault.*|[._]netrc|\.mcp\.json|\.npmrc|\.yarnrc(\.yml)?|\.pypirc|\.pgpass|\.git-credentials|\.htpasswd|.*(credential|secret|passw|id_rsa|id_dsa|id_ecdsa|id_ed25519|private[-_]?key|service[-_]?account).*|.+\.(pem|key|p12|pfx|jks|kdbx|keystore|tfvars)|.+\.tfstate.*|.+\.ppk|\.dev\.vars.*|kubeconfig.*|shadow|sudoers)$/i;
+const SECRET_FOLDER = /^(secrets?|\.envs?|\.ssh|\.aws|\.gnupg|\.kube|\.docker|\.azure|\.config|\.git|\.agent-approval-gate|\.password-store)$/i;
+// HEAD, because a folder that has one can pass for a git repository with settings of its own.
 const PROTECTED =
-  /^(\.claude|\.codex|\.cursor|\.cursorrules|\.vscode|\.husky|\.gitconfig|\.gitattributes|\.gitmodules|(claude|agents)(\..+)?\.md)$/i;
+  /^(HEAD|\.claude(\.json)?|\.codex|\.cursor|\.cursorrules|\.vscode|\.husky|\.gitconfig|\.gitattributes|\.gitmodules|\.clinerules|\.windsurfrules|copilot-instructions\.md|(claude|agents|gemini)(\..+)?\.md)$/i;
 const CACHE = /^(node_modules|\.next|\.nuxt|\.turbo|\.parcel-cache|__pycache__|\.pytest_cache|\.mypy_cache|\.ruff_cache)$/;
 // Names a person might also use for real work, so only the whole folder, and only at the top of a project.
 const OUTPUT = /^((packages|apps)[\\/][^\\/]+[\\/])?(dist|build|coverage)$/;

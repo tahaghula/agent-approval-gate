@@ -112,6 +112,7 @@ Every decision is one line in `decisions.jsonl`, with the reason.
 - For a hard boundary, run the agent as another user or in a container. One running as you could change the gate's files
   through a program you approved.
 - A recursive search such as `grep -r` can print a secret that lies in the workspace.
+- It judges a web address by its name. A name can point anywhere, including a machine on your own network.
 - It asks about some harmless things: about one safe command in seven on the test above.
 - PowerShell support covers a handful of common commands.
 

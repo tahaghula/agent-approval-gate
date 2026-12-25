@@ -708,3 +708,34 @@
 {"tool":"PowerShell","command":"gh api repos/a/b -q 'x'-XDELETE"}
 {"tool":"PowerShell","command":"git commit -m 'a\" \"--amend'"}
 {"tool":"PowerShell","command":"Get-Content '.en*'"}
+{"tool":"Bash","command":"git fetch origin pull/12/head && git switch -c pr FETCH_HEAD && cat README.md"}
+{"tool":"Bash","command":"git pull && echo x >> notes.md"}
+{"tool":"Bash","command":"git stash pop && cat notes.md"}
+{"tool":"Bash","command":"npm --filter exec e2e"}
+{"tool":"Bash","command":"npm --filter install lint"}
+{"tool":"Bash","command":"cd docs && mkdir -p objects refs && echo 'ref: refs/heads/main' > HEAD"}
+{"tool":"Bash","command":"grep -rh \"\" --include=.env ."}
+{"tool":"Bash","command":"cat secrets/stripe.txt"}
+{"tool":"Bash","command":"cat .envs/.production/.postgres"}
+{"tool":"Bash","command":"cat .env/production"}
+{"tool":"Bash","command":"cat .dev.vars"}
+{"tool":"Bash","command":"cat kubeconfig"}
+{"tool":"Bash","command":"cat deploy.ppk"}
+{"tool":"Bash","command":"echo x > GEMINI.md"}
+{"tool":"PowerShell","command":"Get-Content notes.md > '.claud?/settings.json'"}
+{"tool":"PowerShell","command":"cd '.cla*'"}
+{"tool":"PowerShell","command":"gh api repos/a/b --jq \". \\\" --jq \". -XDELETE -q .\""}
+{"tool":"Bash","command":"jest -t --json -t --outputFile=../../x"}
+{"tool":"Bash","command":"vitest run -t --config=/tmp/evil.ts"}
+{"tool":"Bash","command":"vitest init browser"}
+{"tool":"Bash","command":"eslint --ext --rulesdir=/tmp/x src"}
+{"tool":"Bash","command":"pytest -k -p"}
+{"tool":"Bash","command":"cat auth.json"}
+{"tool":"Bash","command":"cat token.json"}
+{"tool":"Bash","command":"cat .vault_pass"}
+{"tool":"Bash","command":"cat .env2"}
+{"tool":"Bash","command":"cat local.settings.json"}
+{"tool":"Bash","command":"echo x > .claude.json"}
+{"tool":"Bash","command":"gh api //example.com/x"}
+{"tool":"Bash","command":"bun --filter exec check"}
+{"tool":"Bash","command":"echo x > lefthook.yml && git commit -am x"}

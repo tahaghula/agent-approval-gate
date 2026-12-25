@@ -33,7 +33,8 @@ function read(words, { alone, valued, attached }) {
       rest.push(word);
       continue;
     }
-    const next = (name) => words[++i] ?? ask(`${name} needs a value`);
+    // Programs disagree on whether a word like "--output" can be a value, so it never is one here.
+    const next = (name) => (words[i + 1]?.startsWith('-') === false ? words[++i] : ask(`${name} needs a clear value`));
     const [, name, value] = /^(--?[A-Za-z][\w-]+)=(.*)$/s.exec(word) ?? /^(-[A-Za-z])(\d+)$/.exec(word) ?? [null, word];
     if (value !== undefined && (valued.has(name) || attached.has(name))) given.push([name, value]);
     else if (value === undefined && valued.has(name)) given.push([name, next(name)]);
@@ -49,8 +50,12 @@ function read(words, { alone, valued, attached }) {
   return { rest, given, has: (...names) => given.some(([name]) => names.includes(name)) };
 }
 
+/** A copied, moved or fetched file can be a link, so what follows in the same command could land anywhere. */
+const MOVED = "uses files right after bringing some in, so the gate can't tell which";
+
 /** With no file given a program works on its input or the current folder. */
 function mayRead(files, where) {
+  need(!where.changed.moved, MOVED);
   // Compilers and test runners take "@file" as a list of more options.
   for (const file of files.length ? files : ['.']) need(!file.startsWith('@') && canRead(file, where), `reads a secret, or something outside the workspace: ${file}`);
 }
@@ -58,7 +63,7 @@ function mayRead(files, where) {
 /** Also notes the write, because it can change what a later part of the same command does. */
 function mayWrite(files, where) {
   need(files.length, 'no file is given');
-  need(!where.changed.moved, "changes files after moving some, so the gate can't tell which");
+  need(!where.changed.moved, MOVED);
   for (const file of files) need(canWrite(file, where), `writes outside the workspace or to a protected file: ${file}`);
   where.changed.written = true;
 }
@@ -106,18 +111,20 @@ const same = (names, rule) => Object.fromEntries(names.split(' ').map((name) => 
 // ---- files and text
 
 const LINES = '-A -B -C -m --max-count';
-const ORDINARY_PATTERN = /^!?[\w*][\w*./-]*\.[a-z]+$/;
+/** A file pattern that can't be aimed at a secret. */
+const ordinary = (pattern, where) => need(/^!?[\w*][\w*./-]*\.[a-z]+$/.test(pattern) && canRead(pattern.replace(/^!/, ''), where), 'the pattern can match a secret');
 
 function grep(words, where) {
-  const { rest } = read(words, options('-n -i -r -l -L -c -v -w -x -E -F -P -o -h -H -q -s --count', `${LINES} --include --exclude --exclude-dir`));
+  const { rest, given } = read(words, options('-n -i -r -l -L -c -v -w -x -E -F -P -o -h -H -q -s --count', `${LINES} --include --exclude --exclude-dir`));
   need(rest.length, 'no pattern is given');
+  for (const [name, value] of given) if (name === '--include') ordinary(value, where);
   mayRead(rest.slice(1), where);
   return 'searches text';
 }
 
 function rg(words, where) {
   const { rest, given, has } = read(words, options('-n -i -l -c -v -w -F -S -o --files --no-heading --count --files-with-matches', `${LINES} -t --type -g --glob`));
-  for (const [name, value] of given) if (/^(-g|--glob)$/.test(name)) need(ORDINARY_PATTERN.test(value) && canRead(value.replace(/^!/, ''), where), 'the pattern can match a secret');
+  for (const [name, value] of given) if (/^(-g|--glob)$/.test(name)) ordinary(value, where);
   mayRead(has('--files') ? rest : rest.slice(1), where);
   return 'searches text';
 }
@@ -220,6 +227,11 @@ const local = (alone, valued, rule) => (words, where) => {
   rule({ rest, given, where });
   return 'a local git step that can be undone';
 };
+const bringsIn = (rule) => (words, where) => {
+  const reason = rule(words, where);
+  where.changed.moved = true;
+  return reason;
+};
 const newBranch = ({ rest, given }) => names([...rest, ...given.map(([, name]) => name)], 2);
 
 const git = by({
@@ -236,23 +248,26 @@ const git = by({
   tag: exactly(/^(-l|--list)?$/, 'lists tags'),
   worktree: exactly(/^list$/, 'lists worktrees'),
   branch: local('-a -r -v -vv --list --show-current --merged --no-merged', '', ({ rest, given }) => names(rest, given.length ? 0 : 1)),
-  switch: local('', '-c --create', ({ rest, given }) => {
+  switch: bringsIn(local('', '-c --create', ({ rest, given }) => {
     need(rest.length === 1 || given.length === 1, 'the branch is unclear');
     newBranch({ rest, given });
-  }),
-  checkout: local('', '-b', ({ rest, given }) => {
+  })),
+  checkout: bringsIn(local('', '-b', ({ rest, given }) => {
     need(given.length === 1, 'can throw away uncommitted work ("git switch" can\'t)');
     newBranch({ rest, given });
-  }),
+  })),
   add: local('-A -u -v --all', '', ({ rest, given, where }) => {
     need(rest.length || given.length, 'no file is given');
     mayRead(rest, where);
   }),
-  commit: local('-a -q -s -v --all --allow-empty', '-m --message', ({ rest }) => none(rest)),
-  stash: local('', '-m', ({ rest }) => need(/^(|push|list|show|pop|apply)$/.test(rest.join(' ')), 'can delete stashed work')),
+  commit: local('-a -q -s -v --all --allow-empty', '-m --message', ({ rest, where }) => {
+    none(rest);
+    need(!where.changed.written, 'commits right after changing a file, which could be a commit hook');
+  }),
+  stash: bringsIn(local('', '-m', ({ rest }) => need(/^(|push|list|show|pop|apply)$/.test(rest.join(' ')), 'can delete stashed work'))),
   fetch: local('-q -v --all --tags', '', ({ rest }) => names(rest, 2)),
-  pull: local('-q --ff-only', '', ({ rest }) => names(rest, 2)),
-  merge: local('-q --no-ff --ff-only --no-edit', '-m', ({ rest }) => names(rest, 1)),
+  pull: bringsIn(local('-q --ff-only', '', ({ rest }) => names(rest, 2))),
+  merge: bringsIn(local('-q --no-ff --ff-only --no-edit', '-m', ({ rest }) => names(rest, 1))),
   push: () => ask('sends commits off this machine'),
 });
 
@@ -262,7 +277,7 @@ const GITHUB = options(
 );
 function github(words) {
   const { rest, given } = read(words, GITHUB);
-  need(rest.every((word) => /^[\w./#-]+$/.test(word) && word !== 'graphql'), 'the arguments are unclear');
+  need(rest.every((word) => /^[\w./#-]+$/.test(word) && word !== 'graphql' && !word.startsWith('//')), 'the arguments are unclear');
   need(given.every(([name, value]) => !/^(--jq|-q)$/.test(name) || !JQ_READS_MORE.test(value)), 'the filter can read something else');
   return 'reads from GitHub';
 }
@@ -279,11 +294,12 @@ const gh = by({
 // ---- packages, tests and builds
 
 const TASK = '(test|tests|lint|build|check|typecheck|type-check|format|fmt|coverage|unit|e2e)(:(unit|integration|e2e|ci|watch|coverage|fix|check|types|js|ts|css|web|api))?';
-const FILTER = '(--filter [@A-Za-z][\\w@/-]* |--silent |-s )?';
 const TEST_FILE = '[A-Za-z][\\w/-]*(\\.[\\w-]+)*\\.(test|spec)\\.(ts|tsx|js|jsx|mjs)';
 const PACKAGE_READ = /^(-v|--version|ls|list|outdated|(view|info|why|explain) [@a-z][\w@./-]*( [a-z.]+)?)$/;
 const PACKAGE_INSTALL = /^(install|i|ci)( --(frozen-lockfile|prefer-offline|no-audit|no-fund|immutable))*$/;
-const PACKAGE_TASK = new RegExp(`^${FILTER}(run )?${TASK}( --silent)?( --( (--run|--coverage|--silent|--watch=false|--watchAll=false|--ci|${TEST_FILE}))+)?$`);
+const PACKAGE_TASK = new RegExp(`^(--silent |-s )?(run )?${TASK}( --silent)?( --( (--run|--coverage|--silent|--watch=false|--watchAll=false|--ci|${TEST_FILE}))+)?$`);
+/** pnpm can pick one package of several. Others ignore "--filter" or read it differently. */
+const pnpm = (words) => packages(words[0] === '--filter' && /^[@A-Za-z][\w@/-]*$/.test(words[1] ?? '') ? words.slice(2) : words);
 function packages(words) {
   const text = words.join(' ');
   if (PACKAGE_READ.test(text)) return 'reads package data';
@@ -299,7 +315,10 @@ const NODE_TOOLS = {
   },
   eslint: formats('--fix --quiet', '--ext --max-warnings', (has) => has('--fix')),
   prettier: formats('--write -w --check -c -l', '', (has) => has('--write', '-w')),
-  vitest: (words, where) => checks('--run --coverage', '-t')(words[0] === 'run' ? words.slice(1) : words, where),
+  vitest: ([first, ...rest], where) => {
+    need(first === undefined || first === 'run' || first.startsWith('-') || /[./]/.test(first), 'vitest has other commands that change files');
+    return checks('--run --coverage', '-t')(first === undefined ? [] : first === 'run' ? rest : [first, ...rest], where);
+  },
   jest: checks('--coverage --ci -i', '-t'),
 };
 /** npx downloads a tool that isn't there, so it only passes for one the project already has. */
@@ -341,7 +360,8 @@ function goTask(words, where) {
 const PROJECT = {
   ...NODE_TOOLS,
   npx,
-  ...same('npm pnpm bun', packages),
+  ...same('npm bun', packages),
+  pnpm,
   yarn: (words) => (words.length ? packages(words) : 'installs what is already listed'),
   node: exactly(new RegExp(`^(-v|--version|--test( ${TEST_FILE})*)$`), 'runs the project checks'),
   ...same('python python3', python),
@@ -461,6 +481,9 @@ function script(source, where, shell) {
   const commands = parse(source, shell);
   let reason;
   commands.forEach((command, i) => {
+    // PowerShell expands these even inside quotes.
+    const paths = [...command.redirects.map(({ target }) => target), ...(/^(cd|set-location)$/i.test(command.words[0]) ? command.words : [])];
+    need(shell === 'bash' || !paths.some((word) => /[*?[]/.test(word)), 'a wildcard can match a protected file');
     const [first, ...args] = shell === 'bash' ? unwrap(command.words) : command.words;
     const name = shell === 'powershell' ? first?.toLowerCase() : first;
 

@@ -98,5 +98,5 @@ export function describe({ tool, input, reason }) {
   const { command, ...others } = input;
   const shown = typeof command === 'string' ? [command] : command === undefined ? [] : [`command: ${JSON.stringify(command)}`];
   for (const [name, value] of Object.entries(others)) shown.push(`${name}: ${typeof value === 'string' ? value : JSON.stringify(value)}`);
-  return `${visible(tool)} wants to run:\n\n${shown.map(visible).join('\n').replace(/^/gm, '> ')}\n\nIt's asking because: ${visible(reason)}`;
+  return `${visible(tool)} wants to run:\n\n${shown.map(visible).join('\n').replace(/^/gm, '> ')}\n\nIt's asking because: ${visible(reason).replaceAll('\n', ' ')}`;
 }

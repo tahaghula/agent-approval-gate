@@ -42,8 +42,8 @@ export function parse(source, shell = 'bash') {
       const text = source.slice(i + 1, end);
       if (end < 0) throw new Unreadable("a quote isn't closed");
       if (c === '"' && REFUSED_IN_QUOTES[shell].test(text)) throw new Unreadable(SYNTAX);
-      // PowerShell splits or drops arguments when quotes touch other text, are empty, or hold double quotes.
-      if (shell === 'powershell' && (word !== null || !/^[^"]+$/.test(text) || /^[^\s;|]/.test(source.slice(end + 1)))) throw new Unreadable(SYNTAX);
+      // PowerShell splits or drops arguments when quotes touch other text, are empty, hold double quotes or end in "\".
+      if (shell === 'powershell' && (word !== null || !/^[^"]*[^"\\]$/.test(text) || /^[^\s;|]/.test(source.slice(end + 1)))) throw new Unreadable(SYNTAX);
       word = (word ?? '') + text;
       i = end + 1;
     } else if (c === ' ' || c === '\t') {
