@@ -1,12 +1,37 @@
 {
   "name": "hold-my-push",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Lets your coding agent run the safe commands and holds the risky ones until you say yes. An MCP server.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "claude-code",
+    "ai-agents",
+    "coding-agent",
+    "permissions",
+    "approval",
+    "security"
+  ],
+  "homepage": "https://tahaghula.github.io/hold-my-push/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tahaghula/hold-my-push.git"
+  },
+  "bugs": "https://github.com/tahaghula/hold-my-push/issues",
+  "author": "Taha Ghula (https://github.com/tahaghula)",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=20" },
-  "bin": { "hold-my-push": "bin/hold-my-push.mjs" },
-  "files": ["bin", "src", "docs"],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "hold-my-push": "bin/hold-my-push.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "docs"
+  ],
   "scripts": {
     "test": "node --test",
     "eval": "node eval/run.mjs"

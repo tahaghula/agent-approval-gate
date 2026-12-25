@@ -7,7 +7,7 @@ Lets your coding agent run the safe commands and holds the risky ones until you 
 **[Try to sneak a command past it](https://tahaghula.github.io/hold-my-push/)** in your browser, or on your own machine:
 
 ```
-npx github:tahaghula/hold-my-push check 'npm test && git push'
+npx hold-my-push check 'npm test && git push'
 ask: sends commits off this machine
 ```
 
@@ -39,12 +39,10 @@ again from lists of what's allowed. Every attack is now a test: about 700 of the
 
 ## Set it up with Claude Code
 
-1. Get the code:
+1. Install it:
 
    ```
-   git clone https://github.com/tahaghula/hold-my-push
-   cd hold-my-push
-   npm link
+   npm install -g hold-my-push
    ```
 
 2. In your project, add the server to `.mcp.json`:
