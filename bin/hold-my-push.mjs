@@ -6,11 +6,11 @@ import { serve } from '../src/server.mjs';
 import { Store, describe } from '../src/store.mjs';
 import { Telegram } from '../src/telegram.mjs';
 
-const HELP = `agent-approval-gate serve            run the MCP server (your agent starts this)
-agent-approval-gate pending          show the calls waiting for an answer
-agent-approval-gate approve CODE     let one run
-agent-approval-gate deny CODE        refuse it
-agent-approval-gate check 'COMMAND'  say what the gate would do, without running anything`;
+const HELP = `hold-my-push serve            run the MCP server (your agent starts this)
+hold-my-push pending          show the calls waiting for an answer
+hold-my-push approve CODE     let one run
+hold-my-push deny CODE        refuse it
+hold-my-push check 'COMMAND'  say what the gate would do, without running anything`;
 
 const [command, value] = process.argv.slice(2);
 
@@ -19,10 +19,10 @@ try {
     const store = new Store();
     // Inside the workspace the agent could write its own answers.
     const home = path.relative(process.cwd(), store.home);
-    if (!home.startsWith('..') && !path.isAbsolute(home)) throw new Error('APPROVAL_GATE_HOME must be outside the folder the agent works in.');
+    if (!home.startsWith('..') && !path.isAbsolute(home)) throw new Error('HOLD_MY_PUSH_HOME must be outside the folder the agent works in.');
     const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_USER_ID: userId } = process.env;
-    const minutes = Number(process.env.APPROVAL_GATE_WAIT_MINUTES ?? 10);
-    if (!(minutes > 0)) throw new Error('APPROVAL_GATE_WAIT_MINUTES must be a number above 0.');
+    const minutes = Number(process.env.HOLD_MY_PUSH_WAIT_MINUTES ?? 10);
+    if (!(minutes > 0)) throw new Error('HOLD_MY_PUSH_WAIT_MINUTES must be a number above 0.');
     serve(new Gate({ store, waitMs: minutes * 60_000, telegram: token ? new Telegram({ token, userId, store }) : null }));
   } else if (command === 'pending') {
     console.log(new Store().pending().map((request) => `[${request.code}] ${describe(request)}`).join('\n\n') || 'Nothing is waiting.');

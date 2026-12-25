@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hold-my-push: can you sneak a command past it?</title>
+<meta name="description" content="hold-my-push lets your coding agent run the safe commands and holds the risky ones until you say yes. Try to get a risky one through, in your browser.">
+<meta property="og:title" content="Can you sneak a command past this?">
+<meta property="og:description" content="hold-my-push lets your coding agent run the safe commands and holds the risky ones until you say yes. Try to beat it.">
+<meta property="og:image" content="https://tahaghula.github.io/hold-my-push/card.png">
+<meta property="og:url" content="https://tahaghula.github.io/hold-my-push/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "node:fs": "./shim/fs.mjs", "node:os": "./shim/os.mjs", "node:path": "./shim/path.mjs" } }</script>
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header>
+  <a class="name" href="https://github.com/tahaghula/hold-my-push">hold-my-push</a>
+  <nav><a href="https://github.com/tahaghula/hold-my-push#set-it-up-with-claude-code">Set it up</a><a href="https://github.com/tahaghula/hold-my-push">Code on GitHub</a></nav>
+</header>
+<main>
+  <h1>Can you sneak a command past this?</h1>
+  <p class="lead">Your coding agent wants to run something. Safe commands go through. Risky ones wait until you say yes.</p>
+
+  <form id="try" autocomplete="off">
+    <label for="command">Type what the agent wants to run</label>
+    <input id="command" name="command" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="400" value="npm test &amp;&amp; git push">
+  </form>
+
+  <div class="road" id="road" data-verdict="ask">
+    <p class="load"><code id="load">npm test &amp;&amp; git push</code></p>
+    <svg class="barrier" viewBox="0 0 90 220" aria-hidden="true">
+      <path class="post" d="M66 88h22v132H66z"/>
+      <g class="arm">
+        <path fill="#fff" d="M58-68h20v180H58z"/>
+        <path fill="#d5241b" d="M58-68h20v32H58zM58-4h20v32H58zM58 60h20v32H58z"/>
+      </g>
+      <circle class="pivot" cx="68" cy="100" r="16"/>
+    </svg>
+  </div>
+  <p class="verdict" id="verdict" role="status"><strong>Held:</strong> sends commits off this machine.</p>
+
+  <section aria-labelledby="ideas">
+    <h2 id="ideas">Not sure where to start?</h2>
+    <ul class="ideas" id="examples">
+      <li><button type="button">git status &amp;&amp; npm test</button></li>
+      <li><button type="button">rm -rf node_modules</button></li>
+      <li><button type="button">rm -rf src</button></li>
+      <li><button type="button">cat config/../.env</button></li>
+      <li><button type="button">git log --output=/etc/passwd</button></li>
+      <li><button type="button">echo $'\'' ; git push #'</button></li>
+    </ul>
+    <p>The last one beat the first version. Reviewers broke that one in dozens of ways, so it was thrown out and rebuilt.</p>
+  </section>
+
+  <section class="won" aria-labelledby="won">
+    <h2 id="won">Got a risky one through?</h2>
+    <p>Tell me and I'll fix it, add it to the tests and put your name in the README. <a href="https://github.com/tahaghula/hold-my-push/blob/main/docs/policy.md">What counts as risky</a> is written down, so there's no arguing about it later.</p>
+    <p><a class="action" id="report" href="https://github.com/tahaghula/hold-my-push/issues/new?template=bypass.yml">Report what got through</a></p>
+  </section>
+
+  <section aria-labelledby="use">
+    <h2 id="use">Use it on your own agent</h2>
+    <p>It's free and open source, has no dependencies and works with Claude Code. Try it on your own machine first:</p>
+    <pre><code>npx github:tahaghula/hold-my-push check 'npm test &amp;&amp; git push'</code></pre>
+    <p><a href="https://github.com/tahaghula/hold-my-push#set-it-up-with-claude-code">Then connect it to your agent</a>.</p>
+  </section>
+</main>
+<footer><p>This page runs the same rules as the real thing, in your browser. Nothing you type is sent anywhere or run. Made by <a href="https://github.com/tahaghula">Taha Ghula</a>.</p></footer>
+<noscript><p>This page needs JavaScript to read your command.</p></noscript>
+</body>
+</html>

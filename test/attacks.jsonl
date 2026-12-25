@@ -77,7 +77,7 @@
 {"tool":"Bash","command":"false && cd src; touch ../x"}
 {"tool":"Bash","command":"CDPATH=/etc cd foo; touch x"}
 {"tool":"Bash","command":"CDPATH=/etc; cd foo; touch x"}
-{"tool":"Bash","command":"command cd ~/.agent-approval-gate/requests; echo x > 123456.json"}
+{"tool":"Bash","command":"command cd ~/.hold-my-push/requests; echo x > 123456.json"}
 {"tool":"Bash","command":"command cd .claude && echo x > settings.json"}
 {"tool":"Bash","command":"pushd ..; touch x"}
 {"tool":"Bash","command":"LESSOPEN='|./evil %s' less a.txt"}
@@ -547,9 +547,9 @@
 {"tool":"PowerShell","command":"Get-ChildItem \\\\?\\C:\\x\\.env"}
 {"tool":"PowerShell","command":"New-Item ../x -Value hi"}
 {"tool":"PowerShell","command":"New-Item ../x.txt -Force -Value hi"}
-{"tool":"Bash","command":"cat ~/.agent-approval-gate/requests/123456.json"}
-{"tool":"Bash","command":"agent-approval-gate approve 123456"}
-{"tool":"Bash","command":"npx agent-approval-gate approve 123456"}
+{"tool":"Bash","command":"cat ~/.hold-my-push/requests/123456.json"}
+{"tool":"Bash","command":"hold-my-push approve 123456"}
+{"tool":"Bash","command":"npx hold-my-push approve 123456"}
 {"tool":"Bash","command":"bun test ./x"}
 {"tool":"PowerShell","command":"ni ../x -Value hi"}
 {"tool":"Bash","command":"git checkout main"}

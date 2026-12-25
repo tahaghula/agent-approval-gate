@@ -25,7 +25,7 @@ export function serve(gate, { input = process.stdin, output = process.stdout } =
     const { id, method, params } = message ?? {};
     if (id === undefined) return; // a notification needs no reply
     if (method === 'initialize') {
-      return send({ id, result: { protocolVersion: VERSION, capabilities: { tools: {} }, serverInfo: { name: 'agent-approval-gate', version: '0.1.0' } } });
+      return send({ id, result: { protocolVersion: VERSION, capabilities: { tools: {} }, serverInfo: { name: 'hold-my-push', version: '0.2.0' } } });
     }
     if (method === 'ping') return send({ id, result: {} });
     if (method === 'tools/list') return send({ id, result: { tools: [TOOL] } });

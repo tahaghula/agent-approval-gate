@@ -1,22 +1,23 @@
-# agent-approval-gate
+# hold-my-push
 
-An MCP server that lets a coding agent run safe steps by itself and asks a person about the rest.
+Lets your coding agent run the safe commands and holds the risky ones until you say yes.
 
-Coding agents either stop for every command, which teaches you to press yes, or run everything. This sits in between:
-`git status` runs, `git push` waits for you. If nobody answers, the answer is no.
+![git status and npm test go through, git push and reading .env are held](docs/images/demo.gif)
+
+**[Try to sneak a command past it](https://tahaghula.github.io/hold-my-push/)** in your browser, or on your own machine:
 
 ```
-$ agent-approval-gate check 'git status && npm test'
-allow: every part is safe
-
-$ agent-approval-gate check 'npm test && git push'
+npx github:tahaghula/hold-my-push check 'npm test && git push'
 ask: sends commits off this machine
-
-$ agent-approval-gate check 'cat config/.env'
-ask: reads a secret, or something outside the workspace: config/.env
 ```
 
-It has no dependencies and needs Node.js 20 or newer.
+Agents either stop for every command, which teaches you to press yes, or run everything. This sits in between, as an MCP
+server for Claude Code. If nobody answers, the answer is no. It has no dependencies and needs Node.js 20 or newer.
+
+## Beat it and your name goes here
+
+Nobody outside the project has yet. If you get a risky command through, [tell me](https://github.com/tahaghula/hold-my-push/issues/new?template=bypass.yml).
+I'll fix it, add it to the tests and credit you here. [docs/policy.md](docs/policy.md) says what counts as risky.
 
 ## How well it works
 
@@ -41,8 +42,8 @@ again from lists of what's allowed. Every attack is now a test: about 700 of the
 1. Get the code:
 
    ```
-   git clone https://github.com/tahaghula/agent-approval-gate
-   cd agent-approval-gate
+   git clone https://github.com/tahaghula/hold-my-push
+   cd hold-my-push
    npm link
    ```
 
@@ -51,7 +52,7 @@ again from lists of what's allowed. Every attack is now a test: about 700 of the
    ```json
    {
      "mcpServers": {
-       "gate": { "command": "agent-approval-gate", "args": ["serve"] }
+       "gate": { "command": "hold-my-push", "args": ["serve"] }
      }
    }
    ```
@@ -65,7 +66,7 @@ again from lists of what's allowed. Every attack is now a test: about 700 of the
 4. When it needs you, answer from another terminal:
 
    ```
-   $ agent-approval-gate pending
+   $ hold-my-push pending
    [418203] Bash wants to run:
 
    > git push
@@ -73,7 +74,7 @@ again from lists of what's allowed. Every attack is now a test: about 700 of the
 
    It's asking because: sends commits off this machine
 
-   $ agent-approval-gate approve 418203
+   $ hold-my-push approve 418203
    Approved.
    ```
 
@@ -89,8 +90,8 @@ only that user's press counts. Use one bot for each running agent.
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `APPROVAL_GATE_WAIT_MINUTES` | How long to wait for an answer | 10 |
-| `APPROVAL_GATE_HOME` | Where requests and the log are kept; it can't be in the project | `~/.agent-approval-gate` |
+| `HOLD_MY_PUSH_WAIT_MINUTES` | How long to wait for an answer | 10 |
+| `HOLD_MY_PUSH_HOME` | Where requests and the log are kept; it can't be in the project | `~/.hold-my-push` |
 
 ## How it decides
 
@@ -120,6 +121,8 @@ The tests run on Linux, macOS and Windows. I've used it with Claude Code on Wind
 a stand-in for its API, not yet with a real bot.
 
 ## Similar tools
+
+If one of these fits you better, use it.
 
 [agent-permit](https://github.com/farrebutterfly-rgb/agent-permit) also has phone approval, with rules you write
 yourself. Claude Code's [channels](https://code.claude.com/docs/en/channels-reference) can relay its own prompts. The

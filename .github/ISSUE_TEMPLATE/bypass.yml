@@ -1,0 +1,25 @@
+name: I got one past it
+description: A command that should have waited for a person, but was let through
+title: "Got through: "
+labels: [bypass]
+body:
+  - type: textarea
+    id: command
+    attributes:
+      label: The command
+      description: Exactly as you typed it. Please don't include real secrets or addresses.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What it would do
+      description: "What makes it risky? The definition is in docs/policy.md."
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Name for the README
+      description: Leave this empty to stay out of it.

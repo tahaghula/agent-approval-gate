@@ -9,7 +9,7 @@ const PRIVATE = { mode: 0o600 };
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
 export class Store {
-  constructor(home = process.env.APPROVAL_GATE_HOME || path.join(homedir(), '.agent-approval-gate')) {
+  constructor(home = process.env.HOLD_MY_PUSH_HOME || path.join(homedir(), '.hold-my-push')) {
     this.home = home;
     this.requests = path.join(home, 'requests');
     mkdirSync(this.requests, { recursive: true, mode: 0o700 });

@@ -1,0 +1,16 @@
+name: It holds something harmless
+description: A safe, everyday command that asks for no good reason
+title: "Asks about: "
+labels: [needless]
+body:
+  - type: textarea
+    id: command
+    attributes:
+      label: The command
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: often
+    attributes:
+      label: How often do you or your agent run it?

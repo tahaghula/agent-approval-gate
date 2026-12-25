@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { Gate } from '../src/gate.mjs';
 import { Store, describe } from '../src/store.mjs';
 
-const BIN = fileURLToPath(new URL('../bin/gate.mjs', import.meta.url));
+const BIN = fileURLToPath(new URL('../bin/hold-my-push.mjs', import.meta.url));
 
 function folder(t) {
   const home = mkdtempSync(path.join(tmpdir(), 'gate-'));
@@ -20,7 +20,7 @@ function folder(t) {
 
 function start(t, env = {}) {
   const home = folder(t);
-  const environment = { ...process.env, APPROVAL_GATE_HOME: home, TELEGRAM_BOT_TOKEN: '', ...env };
+  const environment = { ...process.env, HOLD_MY_PUSH_HOME: home, TELEGRAM_BOT_TOKEN: '', ...env };
   const child = spawn(process.execPath, [BIN, 'serve'], { env: environment, stdio: ['pipe', 'pipe', 'ignore'] });
   const waiting = new Map();
   createInterface({ input: child.stdout }).on('line', (line) => {
@@ -81,7 +81,7 @@ test('a refusal reaches the agent', async (t) => {
 });
 
 test('no answer means no', async (t) => {
-  const { approve, log } = start(t, { APPROVAL_GATE_WAIT_MINUTES: '0.02' });
+  const { approve, log } = start(t, { HOLD_MY_PUSH_WAIT_MINUTES: '0.02' });
   assert.match((await approve('git push')).message, /Nobody answered/);
   assert.equal(log()[0].outcome, 'expired');
 });
