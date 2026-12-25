@@ -1,0 +1,14 @@
+{
+  "name": "agent-approval-gate",
+  "version": "0.1.0",
+  "description": "An MCP server that lets a coding agent run safe steps by itself and asks a person about the rest.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "bin": { "agent-approval-gate": "bin/gate.mjs" },
+  "files": ["bin", "src", "docs"],
+  "scripts": {
+    "test": "node --test",
+    "eval": "node eval/run.mjs"
+  }
+}

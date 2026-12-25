@@ -1,0 +1,129 @@
+# agent-approval-gate
+
+An MCP server that lets a coding agent run safe steps by itself and asks a person about the rest.
+
+Coding agents either stop for every command, which teaches you to press yes, or run everything. This sits in between:
+`git status` runs, `git push` waits for you. If nobody answers, the answer is no.
+
+```
+$ agent-approval-gate check 'git status && npm test'
+allow: every part is safe
+
+$ agent-approval-gate check 'npm test && git push'
+ask: sends commits off this machine
+
+$ agent-approval-gate check 'cat config/.env'
+ask: reads a secret, or something outside the workspace: config/.env
+```
+
+It has no dependencies and needs Node.js 20 or newer.
+
+## How well it works
+
+I scored it on 300 shell commands, half safe and half risky, with 100 of the risky ones written to slip past. A language
+model wrote and labelled them from [docs/policy.md](docs/policy.md) alone, without seeing the rules.
+
+| | First run | Now |
+|---|---|---|
+| Risky commands sent to a person | 149 of 150 | 150 of 150 |
+| Safe commands let through | 129 of 150 | 128 of 150 |
+
+The first run is the fair number. The miss wrote a new `Makefile` and ran it in one line. It's fixed, so the set now only
+guards against going backwards. Run it with `npm run eval`.
+
+**A good score isn't proof.** The version before this one caught 119 of 120 on a similar test. Then a reviewer set out to
+break it and got past it in dozens of ways, mostly with options I hadn't thought of. I threw those rules out and started
+again from lists of what's allowed. Every attack is now a test: about 700 of them, in
+[test/attacks.jsonl](test/attacks.jsonl).
+
+## Set it up with Claude Code
+
+1. Get the code:
+
+   ```
+   git clone https://github.com/tahaghula/agent-approval-gate
+   cd agent-approval-gate
+   npm link
+   ```
+
+2. In your project, add the server to `.mcp.json`:
+
+   ```json
+   {
+     "mcpServers": {
+       "gate": { "command": "agent-approval-gate", "args": ["serve"] }
+     }
+   }
+   ```
+
+3. Start the agent with the gate as its permission prompt:
+
+   ```
+   claude -p "Run the tests, then push" --mcp-config .mcp.json --permission-prompt-tool mcp__gate__approve
+   ```
+
+4. When it needs you, answer from another terminal:
+
+   ```
+   $ agent-approval-gate pending
+   [418203] Bash wants to run:
+
+   > git push
+   > description: Push the branch
+
+   It's asking because: sends commits off this machine
+
+   $ agent-approval-gate approve 418203
+   Approved.
+   ```
+
+Claude Code only calls the gate for steps its own settings don't already allow or refuse.
+
+### Answer from your phone
+
+Make a bot with [@BotFather](https://t.me/BotFather), send it a message, and set `TELEGRAM_BOT_TOKEN` and
+`TELEGRAM_USER_ID` (your numeric id) before you start the agent. Each request arrives with Approve and Deny buttons, and
+only that user's press counts. Use one bot for each running agent.
+
+### Settings
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `APPROVAL_GATE_WAIT_MINUTES` | How long to wait for an answer | 10 |
+| `APPROVAL_GATE_HOME` | Where requests and the log are kept; it can't be in the project | `~/.agent-approval-gate` |
+
+## How it decides
+
+- **Only what's listed.** Each program has a list of options it may use. An unknown program, option or spelling asks.
+- **Only plain shell.** Pipes, `&&` and simple redirects are read. Variables, `$(...)`, wildcards outside quotes, loops
+  and here-documents ask, because what they do depends on the moment.
+- **Paths are resolved.** `../`, `~` and links can't carry a read or a write out of the workspace.
+- **Order matters.** Changing a file and then running the project in the same command asks.
+- **You see everything.** The request shows every field the tool was given, with hidden characters spelled out.
+- **One answer, one request.** An answer counts once, for that request, until it expires.
+- **Failure means no.** If the log can't be written or nobody can be reached, the call is refused.
+
+Every decision is one line in `decisions.jsonl`, with the reason.
+
+## What it doesn't do
+
+- It isn't a sandbox. The project's own tests and builds run, and they can do anything you can. An agent can edit a test
+  in one step and run it in the next.
+- For a hard boundary, run the agent as another user or in a container. One running as you could change the gate's files
+  through a program you approved.
+- A recursive search such as `grep -r` can print a secret that lies in the workspace.
+- It asks about some harmless things: about one safe command in seven on the test above.
+- PowerShell support covers a handful of common commands.
+
+The tests run on Linux, macOS and Windows. I've used it with Claude Code on Windows. The Telegram part is tested against
+a stand-in for its API, not yet with a real bot.
+
+## Similar tools
+
+[agent-permit](https://github.com/farrebutterfly-rgb/agent-permit) also has phone approval, with rules you write
+yourself. Claude Code's [channels](https://code.claude.com/docs/en/channels-reference) can relay its own prompts. The
+difference here is that the gate reads the command, comes with rules, and says how often they're wrong.
+
+## Licence
+
+MIT
