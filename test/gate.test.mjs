@@ -1,6 +1,6 @@
 // Runs the real program over stdio, the way an agent does.
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -78,6 +78,14 @@ test('a refusal reaches the agent', async (t) => {
   const answer = approve('git push');
   cli('deny', await pending());
   assert.match((await answer).message, /denied/);
+});
+
+test('refuses to start when its folder is inside the project, where the agent could answer itself', (t) => {
+  const project = folder(t);
+  const env = { ...process.env, HOLD_MY_PUSH_HOME: path.join(project, 'requests') };
+  const run = spawnSync(process.execPath, [BIN, 'serve'], { cwd: project, env, encoding: 'utf8', timeout: 10_000 });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /must be outside the folder/);
 });
 
 test('no answer means no', async (t) => {
