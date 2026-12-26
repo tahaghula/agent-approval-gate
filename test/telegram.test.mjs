@@ -12,7 +12,8 @@ import { Telegram } from '../src/telegram.mjs';
 const OWNER = 1001;
 
 /** @param press turns the message the bot sent into the button presses that come back */
-async function setup(t, press) {
+// waitMs: long when somebody answers, so a slow machine cannot turn a press into "too late"; short when nobody does.
+async function setup(t, press, waitMs = 20_000) {
   const home = mkdtempSync(path.join(tmpdir(), 'gate-'));
   const sent = [];
   const answered = [];
@@ -41,7 +42,7 @@ async function setup(t, press) {
   });
   const store = new Store(home);
   const telegram = new Telegram({ token: 'fake', userId: OWNER, store, api: `http://127.0.0.1:${server.address().port}` });
-  return { gate: new Gate({ store, telegram, workspace: '/work/app', waitMs: 400, pollMs: 10 }), sent, answered };
+  return { gate: new Gate({ store, telegram, workspace: '/work/app', waitMs, pollMs: 10 }), sent, answered };
 }
 
 test('pressing Approve runs the call', async (t) => {
@@ -57,12 +58,12 @@ test('pressing Deny refuses it', async (t) => {
 });
 
 test("somebody else's press is ignored", async (t) => {
-  const { gate } = await setup(t, ({ yes }) => [{ data: yes, from: 9 }]);
+  const { gate } = await setup(t, ({ yes }) => [{ data: yes, from: 9 }], 400);
   assert.match((await gate.approve('Bash', { command: 'git push' })).message, /Nobody answered/);
 });
 
 test('a button from an older request does not count', async (t) => {
-  const { gate } = await setup(t, ({ yes }) => [{ data: yes.replace(/:.*:/, ':old:') }]);
+  const { gate } = await setup(t, ({ yes }) => [{ data: yes.replace(/:.*:/, ':old:') }], 400);
   assert.equal((await gate.approve('Bash', { command: 'git push' })).behavior, 'deny');
 });
 

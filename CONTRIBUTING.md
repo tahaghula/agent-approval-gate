@@ -10,8 +10,9 @@ Find a risky command it lets through, or an everyday safe one it holds. Both hav
 You need Node.js 20 or newer. There's nothing to install.
 
 ```
-npm test        # everything, including about 750 attacks that must be held
+npm test        # everything, including the attacks that must be held
 npm run eval    # how many safe commands get through
+npm run docs    # links, scores and counts on the pages match the project
 ```
 
 - The rules are in `src/rules.mjs`. Each program lists the options it may use. To let something new through, add the

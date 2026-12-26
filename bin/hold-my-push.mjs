@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { Gate } from '../src/gate.mjs';
 import { decide } from '../src/rules.mjs';
@@ -17,8 +18,8 @@ const [command, value] = process.argv.slice(2);
 try {
   if (command === 'serve') {
     const store = new Store();
-    // Inside the workspace the agent could write its own answers.
-    const home = path.relative(process.cwd(), store.home);
+    // Inside the workspace the agent could write its own answers. Links are followed: a path can look outside and lead in.
+    const home = path.relative(realpathSync(process.cwd()), realpathSync(store.home));
     if (!home.startsWith('..') && !path.isAbsolute(home)) throw new Error('HOLD_MY_PUSH_HOME must be outside the folder the agent works in.');
     const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_USER_ID: userId } = process.env;
     const minutes = Number(process.env.HOLD_MY_PUSH_WAIT_MINUTES ?? 10);
