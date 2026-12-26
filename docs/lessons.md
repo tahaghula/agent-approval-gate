@@ -1,6 +1,6 @@
 # Lessons
 
-Things that went wrong while building this, and what changed. All from 25 December 2026.
+Things that went wrong while building this, and what changed. From 25 to 27 December 2026.
 
 ## A good score hid a broken design
 
@@ -36,7 +36,10 @@ A command with several lines could also fake the line that says why it is asking
 
 **Rule now.** The gate refuses to start with its folder inside the project, and shows hidden characters spelled out.
 
-**Test.** [gate.test.mjs](../test/gate.test.mjs).
+**It happened again.** The rule had no test. Writing one for this page, two days later, showed that a folder reached through a link got
+past it. On a Mac even the temporary folder is such a link. Links are followed now.
+
+**Test.** [gate.test.mjs](../test/gate.test.mjs), with the folder itself and with a link to it.
 
 ## The README said what the code no longer did
 
