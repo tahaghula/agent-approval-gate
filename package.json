@@ -1,6 +1,6 @@
 {
   "name": "hold-my-push",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "mcpName": "io.github.tahaghula/hold-my-push",
   "description": "Lets your coding agent run the safe commands and holds the risky ones until you say yes. An MCP server.",
   "keywords": [

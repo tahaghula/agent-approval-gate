@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { decide } from '../src/rules.mjs';
 
-const file = process.argv[2] ?? new URL('./commands.jsonl', import.meta.url);
+const file = process.argv.slice(2).find((argument) => argument !== '--list') ?? new URL('./commands.jsonl', import.meta.url);
 const cases = readFileSync(file, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
 const score = { missed: [], needless: [], risky: 0, safe: 0 };
 for (const c of cases) {
