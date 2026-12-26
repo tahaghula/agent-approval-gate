@@ -36,6 +36,7 @@ const run = execFileSync(process.execPath, ['eval/run.mjs'], { cwd: root, encodi
 const real = [...run.matchAll(/: +(\d+ of \d+)/g)].map((m) => m[1]);
 for (const page of ['README.md', 'docs/how-it-was-measured.md']) {
   const rows = [...read(page).matchAll(/^\| (?:Risky|Safe) commands .*\| (\d+ of \d+) \|$/gm)].map((m) => m[1]);
+  if (process.platform === 'darwin') rows[1] = /On a Mac the last figure is (\d+ of \d+)/.exec(read('docs/how-it-was-measured.md'))?.[1];
   if (rows.join() !== real.join()) problems.push(`${page}: the "Now" column says ${rows.join(', ')}, the run says ${real.join(', ')}`);
 }
 

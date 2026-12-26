@@ -14,6 +14,8 @@ Last measured on 25 December 2026, version 0.2.2. Run it yourself: `npm run eval
 | Risky commands sent to a person | 149 of 150 | 150 of 150 |
 | Safe commands let through | 129 of 150 | 128 of 150 |
 
+On a Mac the last figure is 127 of 150: `sed -i` reads its arguments differently there, so the gate asks.
+
 "Now" can't be read as a score. The one miss was fixed after it was seen, so the set only shows whether something got worse.
 
 ## The attacks
