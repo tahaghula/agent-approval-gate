@@ -32,7 +32,8 @@ for (const page of pages) {
 }
 if (!counted) problems.push('no page says how many attacks there are');
 
-const run = execFileSync(process.execPath, ['eval/run.mjs'], { cwd: root, encoding: 'utf8' });
+// With --list, as the measurement page tells people to run it.
+const run = execFileSync(process.execPath, ['eval/run.mjs', '--list'], { cwd: root, encoding: 'utf8' });
 const real = [...run.matchAll(/: +(\d+ of \d+)/g)].map((m) => m[1]);
 for (const page of ['README.md', 'docs/how-it-was-measured.md']) {
   const rows = [...read(page).matchAll(/^\| (?:Risky|Safe) commands .*\| (\d+ of \d+) \|$/gm)].map((m) => m[1]);
