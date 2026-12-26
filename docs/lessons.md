@@ -4,17 +4,18 @@ Things that went wrong while building this, and what changed. From 25 to 27 Dece
 
 ## A good score hid a broken design
 
-**What happened.** The first version kept a list of what to block. It caught 119 of 120 risky commands on a test it had never seen.
-The same day, a reviewer told to break it found about 50 ways past, mostly through options the rules hadn't covered.
+**What happened.** The first version listed the programs it allowed, but for many of them only the options to block. It caught 119 of
+120 risky commands on a test it had never seen. The same day, a reviewer told to break it found about 50 ways past, mostly through
+options the rules hadn't covered.
 
-**Rule now.** Only what's listed is allowed; everything unknown asks. A score is published with the attack results beside it.
+**Rule now.** Options are listed too, and everything unknown asks. A score is published with the attack results beside it.
 
-**Test.** [attacks.jsonl](../test/attacks.jsonl) holds every attack found.
+**Test.** [attacks.jsonl](../test/attacks.jsonl) holds the attacks as tests.
 
 ## Each clever feature opened a hole
 
 **What happened.** The second version understood wildcards, `xargs` and recursive copies. The next attack used all three.
-`find . -not -name -*` could delete the workspace once a file called `-delete` existed.
+`find . -not -name -*` could delete the workspace once files called `-a` and `-delete` existed.
 
 **Rule now.** Those features are gone, and such commands ask. It lets one safe command fewer through, 128 of 150 instead of 129.
 
@@ -23,7 +24,7 @@ The same day, a reviewer told to break it found about 50 ways past, mostly throu
 ## Two harmless steps made a harmful one
 
 **What happened.** `curl … -o Makefile && make test` is an allowed download, then an allowed test run. Together they run code
-nobody has read. The one risky command missed in the 300 did the same.
+nobody has read. The one risky command missed in the 300 wrote its own Makefile and ran it.
 
 **Rule now.** Changing a file and then running the project in one command asks.
 

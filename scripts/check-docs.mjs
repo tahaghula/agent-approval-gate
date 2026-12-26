@@ -25,9 +25,9 @@ for (const page of pages) {
 const attacks = read('test/attacks.jsonl').trim().split('\n').length;
 let counted = 0;
 for (const page of pages) {
-  for (const [, n] of read(page).matchAll(/(\d{3,}) attacks/g)) {
+  for (const [, n] of read(page).matchAll(/([\d,]+) attacks/g)) {
     counted++;
-    if (Number(n) !== attacks) problems.push(`${page}: says ${n} attacks, there are ${attacks}`);
+    if (Number(n.replaceAll(',', '')) !== attacks) problems.push(`${page}: says ${n} attacks, there are ${attacks}`);
   }
 }
 if (!counted) problems.push('no page says how many attacks there are');

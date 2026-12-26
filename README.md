@@ -34,7 +34,8 @@ guards against going backwards. Run it with `npm run eval`.
 
 **A good score isn't proof.** The version before this one caught 119 of 120 on a similar test. Then AI reviewers set out to
 break it and got past it in dozens of ways, mostly with options the rules hadn't covered. I threw those rules out and started
-again from lists of what's allowed. [test/attacks.jsonl](test/attacks.jsonl) now holds 741 attacks, and every one is a test.
+again from lists of what's allowed. The attacks are tests now, in
+[test/attacks.jsonl](test/attacks.jsonl).
 
 [How it was measured](docs/how-it-was-measured.md), with what isn't, and [what went wrong on the way](docs/lessons.md).
 
